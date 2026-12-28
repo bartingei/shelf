@@ -156,7 +156,7 @@ function BookRail({ title, subtitle, books, onRefresh }: { title: string; subtit
 
 /* -------------------------------------------------------------------------- */
 
-export function DashboardClient({ userName, userId }: { userName: string; userId: string }) {
+export function DashboardClient({ userName }: { userName: string }) {
   const [continueReading, setContinueReading] = useState<Book[]>([]);
   const [recentlyAdded, setRecentlyAdded] = useState<Book[]>([]);
   const [favorites, setFavorites] = useState<Book[]>([]);
@@ -264,7 +264,7 @@ export function DashboardClient({ userName, userId }: { userName: string; userId
       )}
 
       {showUpload && (
-        <UploadModal userId={userId} onClose={() => setShowUpload(false)} onSuccess={fetchAll} />
+        <UploadModal onClose={() => setShowUpload(false)} onSuccess={fetchAll} />
       )}
 
       {detailBook && (

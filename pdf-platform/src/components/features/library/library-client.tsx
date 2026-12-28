@@ -13,11 +13,10 @@ import { GENRE_LABELS, type Genre } from "@/types";
 import type { Book } from "@/types";
 
 interface LibraryClientProps {
-  userId: string;
   userName: string;
 }
 
-export function LibraryClient({ userId, userName }: LibraryClientProps) {
+export function LibraryClient({ userName }: LibraryClientProps) {
   const router = useRouter();
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
@@ -168,7 +167,7 @@ export function LibraryClient({ userId, userName }: LibraryClientProps) {
       </div>
 
       {showUpload && (
-        <UploadModal userId={userId} onClose={() => setShowUpload(false)} onSuccess={fetchBooks} />
+        <UploadModal onClose={() => setShowUpload(false)} onSuccess={fetchBooks} />
       )}
     </div>
   );

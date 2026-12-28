@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { isOwnBookPath } from "@/lib/access";
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -31,12 +32,15 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   if (!book) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   // Delete file from Supabase Storage
-  await supabaseAdmin.storage.from("books").remove([book.fileUrl]);
+  // Records saved before paths were validated may point at another user's file.
+  if (isOwnBookPath(session.user.id, book.fileUrl)) {
+    await supabaseAdmin.storage.from("books").remove([book.fileUrl]);
+  }
 
   // Delete cover if exists
   if (book.coverUrl) {
     const coverPath = book.coverUrl.split("/covers/")[1]?.split("?")[0];
-    if (coverPath) {
+    if (coverPath?.startsWith(`${session.user.id}/`)) {
       await supabaseAdmin.storage.from("covers").remove([`covers/${coverPath}`]);
     }
   }

@@ -17,7 +17,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const file = formData.get("file") as File;
   if (!file) return NextResponse.json({ error: "No file" }, { status: 400 });
 
-  const ext = file.name.split(".").pop() ?? "jpg";
+  // The covers bucket is public, so only accept real image types.
+  const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
+  if (!ext) return NextResponse.json({ error: "Use a JPG, PNG or WebP image" }, { status: 400 });
   const filePath = `covers/${session.user.id}/${id}.${ext}`;
 
   // Delete any previous cover first
