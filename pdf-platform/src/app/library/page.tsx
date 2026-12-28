@@ -13,5 +13,5 @@ export default async function LibraryPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) redirect("/login");
 
-  return <LibraryClient userId={session.user.id} userName={session.user.name ?? ""} />;
+  return <LibraryClient userName={session.user.name ?? ""} />;
 }

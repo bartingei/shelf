@@ -41,7 +41,7 @@ export default async function HomePage() {
     return (
       <DashboardClient
         userName={session.user.name ?? session.user.email ?? ""}
-        userId={session.user.id}
+       
       />
     );
   }

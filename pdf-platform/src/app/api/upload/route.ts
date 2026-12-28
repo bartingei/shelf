@@ -15,10 +15,9 @@ export async function POST(req: NextRequest) {
 
   const formData = await req.formData();
   const file = formData.get("file") as File;
-  const filePath = formData.get("filePath") as string;
 
-  if (!file || !filePath) {
-    return NextResponse.json({ error: "Missing file or path" }, { status: 400 });
+  if (!file) {
+    return NextResponse.json({ error: "Missing file" }, { status: 400 });
   }
 
   if (file.size > MAX_UPLOAD_BYTES) {
@@ -27,6 +26,9 @@ export async function POST(req: NextRequest) {
       { status: 413 }
     );
   }
+
+  // The server picks the path so a caller can't write into someone else's folder.
+  const filePath = `${session.user.id}/${crypto.randomUUID()}.pdf`;
 
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
@@ -41,5 +43,5 @@ export async function POST(req: NextRequest) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  return NextResponse.json({ success: true });
+  return NextResponse.json({ filePath });
 }

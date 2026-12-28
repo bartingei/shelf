@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { isOwnBookPath } from "@/lib/access";
 import { classifyGenre } from "@/lib/genre-classifier";
 import { FREE_PLAN_BOOK_LIMIT } from "@/lib/constants";
 import { getEffectivePlan, getLockedBookIdsForPlan } from "@/lib/plan";
@@ -57,10 +58,14 @@ export async function POST(req: NextRequest) {
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json();
-  const { title, author, fileUrl, pageCount, coverUrl, textSample } = body;
+  const { title, author, fileUrl, pageCount, textSample } = body;
 
   if (!title || !fileUrl) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+  }
+
+  if (!isOwnBookPath(session.user.id, fileUrl)) {
+    return NextResponse.json({ error: "Invalid file path" }, { status: 400 });
   }
 
   const { plan } = await getEffectivePlan(session.user.id);
@@ -83,7 +88,6 @@ export async function POST(req: NextRequest) {
       author,
       fileUrl,
       pageCount,
-      coverUrl,
       genre,
     },
   });

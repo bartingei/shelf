@@ -56,12 +56,11 @@ interface UploadFile {
 }
 
 interface UploadModalProps {
-  userId: string;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export function UploadModal({ userId, onClose, onSuccess }: UploadModalProps) {
+export function UploadModal({ onClose, onSuccess }: UploadModalProps) {
   const [files, setFiles] = useState<UploadFile[]>([]);
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -153,11 +152,8 @@ export function UploadModal({ userId, onClose, onSuccess }: UploadModalProps) {
             )
           );
 
-          const filePath = `${userId}/${Date.now()}.pdf`;
-
           const formData = new FormData();
           formData.append("file", item.file);
-          formData.append("filePath", filePath);
 
           const uploadRes = await fetch("/api/upload", {
             method: "POST",
@@ -174,6 +170,8 @@ export function UploadModal({ userId, onClose, onSuccess }: UploadModalProps) {
             allSucceeded = false;
             continue;
           }
+
+          const { filePath } = await uploadRes.json();
 
           // Step 3: Save book record to database
           setFiles((prev) =>

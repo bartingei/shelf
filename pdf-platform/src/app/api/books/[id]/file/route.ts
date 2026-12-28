@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { isOwnBookPath } from "@/lib/access";
 import { isBookLocked } from "@/lib/plan";
 
 // Proxies the PDF file from Supabase Storage so PDF.js can load it
@@ -15,7 +16,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     where: { id, userId: session.user.id },
   });
 
-  if (!book) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!book || !isOwnBookPath(session.user.id, book.fileUrl)) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
 
   if (await isBookLocked(session.user.id, id)) {
     return NextResponse.json(
